@@ -1,0 +1,31 @@
+    <div id="ws2">
+      <h2>Whitespots per retailer</h2>
+      <p class="hint">Zoekt zones waar het eigen winkelnetwerk van een keten een gebied met voldoende inwoners maar beperkt bedient. Rijtijden over het wegennet, inwoners per km², inkomen per gemeente. Kies een keten en druk op <b>Bereken</b>.</p>
+      <div class="row">
+        <div><label>Retailer</label><select id="w2Ret"></select></div>
+        <div><label>Winkeltype</label><select id="w2Type"><option value="perifeer">Perifeer (baan, retailpark)</option><option value="binnen">Binnenstedelijk</option><option value="alle">Alle winkels samen</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Provincie</label><select id="w2Prov"><option value="">Heel België</option></select></div>
+        <div><label>Minimumscore</label><select id="w2Min"><option value="0">Alle zones</option><option value="40">≥ 40</option><option value="55">≥ 55</option><option value="60" selected>≥ 60</option><option value="70">≥ 70</option><option value="80">≥ 80</option></select></div>
+      </div>
+      <details class="card" id="w2Adv" style="margin-top:10px">
+        <summary>Gewichten en drempels</summary>
+        <div class="w2sl"><label>Gewicht onbediende inwoners <b id="w2vP"></b></label><input type="range" id="w2wP" min="0" max="100" value="45"></div>
+        <div class="w2sl"><label>Gewicht afstand tot eigen winkel <b id="w2vG"></b></label><input type="range" id="w2wG" min="0" max="100" value="25"></div>
+        <div class="w2sl"><label>Gewicht dichtheid zoals het netwerk <b id="w2vD"></b></label><input type="range" id="w2wD" min="0" max="100" value="15"></div>
+        <div class="w2sl"><label>Gewicht inkomen zoals het netwerk <b id="w2vI"></b> <span class="hint" id="w2IncAuto"></span></label><input type="range" id="w2wI" min="0" max="100" value="15"></div>
+        <div class="w2sl"><label>Drempel ‘onvoldoende bediend’: × <b id="w2vF"></b> van de halve gebruikelijke rijtijd tussen winkels</label><input type="range" id="w2gF" min="80" max="250" step="5" value="120"></div>
+        <div class="w2sl"><label>Verzorgingsgebied (rijtijd rond een winkel) <b id="w2vT"></b></label><input type="range" id="w2Ts" min="0" max="30" value="0"><span class="hint">0 = automatisch: de helft van de gebruikelijke rijtijd tussen twee winkels</span></div>
+        <div class="w2sl"><label>Min. onbediende inwoners per zone <b id="w2vM"></b></label><input type="range" id="w2Pop" min="0" max="60000" step="1000" value="0"><span class="hint">0 = automatisch: 35% van wat een gemiddelde winkel bedient</span></div>
+        <div class="btns"><button class="btn" id="w2Reset">Standaardwaarden</button></div>
+      </details>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="w2Area" checked style="width:auto"> Toon verzorgingsgebieden van de bestaande winkels</label>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="w2Cells" checked style="width:auto"> Toon onvoldoende bediende woonkernen (vanaf inzoomen)</label>
+      <div class="row"><div><label>Zones op de kaart</label><select id="w2Max"><option value="20">Top 20</option><option value="40" selected>Top 40</option><option value="80">Top 80</option><option value="999">Alle</option></select></div><div></div></div>
+      <div class="btns"><button class="btn pri" id="w2Go">Bereken whitespots</button><button class="btn" id="w2Csv">Exporteer CSV</button></div>
+      <div class="w2nav" id="w2Nav"><button data-v="map">Kaart</button><button data-v="list" class="on">Lijst</button><button data-v="det">Details</button></div>
+      <div id="w2Sum"></div>
+      <div id="w2List"></div>
+      <div id="w2Det"></div>
+    </div>
