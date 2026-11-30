@@ -1,0 +1,14 @@
+/* ---------- Expertise News ---------- */
+.enst{display:inline-block;color:#fff;font:600 10.5px var(--f-title);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.enprec{font:600 10px var(--f-title);padding:1px 6px;border-radius:6px;background:var(--seg);color:var(--muted);white-space:nowrap}
+.enrev{font-size:12px;color:var(--warn);margin-top:3px}
+.enbox{margin-top:6px;font-size:12.5px}.enbox summary{cursor:pointer;color:var(--accent);font-weight:600}
+.entl{list-style:none;padding:0;margin:6px 0 0;border-left:2px solid var(--seg)}
+.entl li{padding:4px 0 6px 10px;position:relative}.entl li:before{content:'';position:absolute;left:-5px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.end{font:600 11px var(--f-title);color:var(--muted);margin-right:4px}
+#en .enlist{max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+#en .enrow{cursor:pointer}
+#en .enmh{font:600 12px var(--f-title);margin:8px 0 2px;color:var(--ink)}
+#en .enmr{margin:4px 0 8px;line-height:1.45}
+#en details.card summary{cursor:pointer}
+@media (max-width:860px){ #en .enlist{max-height:none} }

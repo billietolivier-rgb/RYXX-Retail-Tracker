@@ -1,0 +1,17 @@
+    <div id="en">
+      <h2>Marktsignalen (Expertise News)</h2>
+      <p class="hint" id="enMeta"></p>
+      <div class="row">
+        <div><label>Soort</label><select id="enTyp"><option value="">Alle signalen</option><option value="winkel">Nieuwe winkels en verhuizingen</option><option value="sluiting">Sluitingen</option><option value="zoekt">Zoekprofielen</option><option value="transactie">Transacties</option><option value="project">Projecten</option><option value="hernieuwing">Hernieuwingen</option></select></div>
+        <div><label>Provincie</label><select id="enProv"><option value="">Heel België</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Status</label><select id="enSt"><option value="">Alle</option><option value="plan">Aangekondigd / vergund</option><option value="ok">Bevestigd / geopend</option></select></div>
+        <div><label>Zoek</label><input id="enQ" type="search" placeholder="keten, gemeente, partij…"></div>
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="enRev" style="width:auto"> Enkel na te kijken (onzekere koppeling of keten niet in de tracker)</label>
+      <div class="btns"><button class="btn pri" id="enMap">Toon selectie op kaart</button></div>
+      <details class="card" open><summary><b>Signalen rond de RYXX-dossiers</b></summary><div id="enMatch"><p class="hint">Bezig…</p></div></details>
+      <details class="card"><summary><b>Bevestigde expansieprofielen en prospectiehints</b></summary><div id="enProf"></div><div class="enmh">Prospectiehints (afgeleid, niet bevestigd)</div><div id="enHints"></div></details>
+      <div id="enList" class="enlist"></div>
+    </div>

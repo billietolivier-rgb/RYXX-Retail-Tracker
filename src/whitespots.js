@@ -54,10 +54,14 @@ function storeType(s){
   if(d<550) return ['perifeer','buiten de woonkern ('+fmt(d)+' inw./km²)'];
   return ['onbekend','gewone straat in een kleinere kern of stadsrand ('+fmt(d)+' inw./km²)'];
 }
-function storesOf(rid){
-  const L=(D.vest?.[rid]||[]).filter(v=>!v[6]);
-  return L.map((v,i)=>{ const s={i,lat:v[0],lon:v[1],addr:v[2]||'',city:v[3]||'',prec:v[4]||'',planned:/gepland|opening 20|in aanbouw/i.test(v[2]||'')};
-    s.dens=densAt(s.lat,s.lon); s.g=gemAt(s.lat,s.lon); const [t,why]=storeType(s); s.type=t; s.why=why; return s; });
+function storesOf(rid,opt){
+  const EN=window.RYXX_EN, useEN=opt?opt.en:(document.getElementById('w2Ann')?.checked??true);
+  const shut=EN&&useEN? EN.closedFor(rid) : new Set();
+  const L=(D.vest?.[rid]||[]).map((v,i)=>[v,i]).filter(([v,i])=>!v[6]&&!shut.has(i));
+  const S=L.map(([v,i])=>({i,lat:v[0],lon:v[1],addr:v[2]||'',city:v[3]||'',prec:v[4]||'',planned:/gepland|opening 20|in aanbouw/i.test(v[2]||'')}));
+  // aangekondigde winkels (Expertise News) die nog niet in de vestigingslijst staan: tellen mee als toekomstige dekking
+  if(EN&&useEN) for(const x of EN.storesFor(rid)) S.push({i:'en'+S.length,lat:x.lat,lon:x.lon,addr:x.addr,city:x.city,prec:x.prec,planned:true,en:x.en});
+  return S.map(s=>{ s.dens=densAt(s.lat,s.lon); s.g=gemAt(s.lat,s.lon); const [t,why]=storeType(s); s.type=t; s.why=why; return s; });
 }
 
 /* ---------- rijtijdveld + rijtijd tot de dichtste ándere winkel (grensranden van het Voronoi-veld) ---------- */
@@ -159,6 +163,7 @@ function analyse(rid,mode,P){
   zones.sort((a,b)=>b.score-a.score);
   if(all.length<5) notes.push('Het netwerk van '+R.naam+' telt maar '+all.length+' winkel(s): de gebruikelijke afstand tussen winkels is nauwelijks te bepalen. Gebruik de zones als ruwe indicatie.');
   if(vi.volledig===false) notes.push('De vestigingslijst is onvolledig ('+all.length+' van ±'+(vi.verwacht||'?')+'): een “whitespot” kan in werkelijkheid een winkel hebben die nog niet in de lijst staat.');
+  const nEN=all.filter(s=>s.en).length; if(nEN) notes.push(nEN+' aangekondigde of nieuw verhuurde winkel(s) uit Expertise News tellen mee als toekomstige dekking ('+all.filter(s=>s.en).map(s=>s.city+(s.en.status?' – '+s.en.status:'')).join(', ')+'). Zet het vinkje uit om enkel bestaande winkels te gebruiken.');
   if(nUnk) notes.push(nUnk+' winkel(s) met onbekend type tellen mee als dekking, zodat zones niet onterecht als onbediend verschijnen.');
   return {nCap,R,rid,mode,all,exact,cover,other,spLbl,med,p25,p75,Ts,Tg,rKm,popPerStore,prof,wIauto,incW,minPop,zones,notes,tc,lab,under,ms:Math.round(performance.now()-t0),P};
 }
@@ -246,12 +251,12 @@ function drawMap(){ const r=W2.res; if(!W2.lay){ W2.lay=MK.layerGroup(); W2.layC
   if($('#w2Cells').checked){ for(const z of Z) cellsNear(z.lat,z.lon,r.rKm,(i)=>{ if(!r.under[i]||C.pop[i]<120) return;
       MK.circleMarker([C.lat[i],C.lon[i]],{km:0.45,minZoom:10,color:'#e9531d',fillColor:'#e9531d',fillOpacity:Math.min(0.6,0.15+C.pop[i]/2500),weight:0}).addTo(W2.layCells); }); }
   if($('#w2Area').checked) for(const s of r.cover) MK.circleMarker([s.lat,s.lon],{km:r.rKm,color:TYPE_COL[s.type],fillColor:TYPE_COL[s.type],fillOpacity:0.06,weight:0.8}).addTo(W2.lay);
-  for(const s of r.all) MK.circleMarker([s.lat,s.lon],{radius:5,color:'#fff',weight:1.5,fillColor:TYPE_COL[s.type],fillOpacity:1})
-    .bindTooltip(`<b>${esc(r.R.naam)}</b><br>${esc(s.addr)}, ${esc(s.city)}<br>${TYPE_LBL[s.type]} – ${esc(s.why)}`).addTo(W2.lay);
+  for(const s of r.all) MK.circleMarker([s.lat,s.lon],s.en?{radius:6,color:'#7c3aed',weight:2.5,fillColor:'#fff',fillOpacity:1,dashArray:'3 2'}:{radius:5,color:'#fff',weight:1.5,fillColor:TYPE_COL[s.type],fillOpacity:1})
+    .bindTooltip(`<b>${esc(r.R.naam)}</b>${s.en?' – <b>aangekondigd</b> ('+esc(s.en.status)+', Expertise News)':''}<br>${esc(s.addr)}, ${esc(s.city)}${s.en&&s.prec!=='adres'?'<br><i>positie op '+esc(s.prec)+'niveau</i>':''}<br>${TYPE_LBL[s.type]} – ${esc(s.why)}`).addTo(W2.lay);
   Z.forEach(z=>{ MK.circleMarker([z.lat,z.lon],{km:r.rKm,color:colScore(z.score),fillColor:colScore(z.score),fillOpacity:0.28,weight:2.5})
       .bindTooltip(`<b>${esc(zoneName(z))}</b> · score ${z.score} · betrouwb. ${z.relLbl}<br>${fmt(z.und)} onbediende inwoners · ${Math.round(z.t)} min tot dichtste winkel<br><i>Klik voor details</i>`)
       .on('click',()=>select(z,false)).addTo(W2.lay); });
-  showLegend(`<b>${esc(r.R.naam)}</b><br><span class="dot" style="background:${TYPE_COL.perifeer}"></span>perifeer <span class="dot" style="background:${TYPE_COL.binnen}"></span>binnenstedelijk <span class="dot" style="background:${TYPE_COL.onbekend}"></span>onbekend<br><span class="dot" style="background:#e9531d;opacity:.7"></span>whitespot (top ${Z.length}, kleur = score) · groene/blauwe cirkel = verzorgingsgebied ± ${Math.round(r.Ts)} min`);
+  showLegend(`<b>${esc(r.R.naam)}</b><br><span class="dot" style="background:${TYPE_COL.perifeer}"></span>perifeer <span class="dot" style="background:${TYPE_COL.binnen}"></span>binnenstedelijk <span class="dot" style="background:${TYPE_COL.onbekend}"></span>onbekend<br>${r.all.some(s=>s.en)?'<span class="dot" style="background:#fff;border:2px dashed #7c3aed"></span>aangekondigd (Expertise News)<br>':''}<span class="dot" style="background:#e9531d;opacity:.7"></span>whitespot (top ${Z.length}, kleur = score) · groene/blauwe cirkel = verzorgingsgebied ± ${Math.round(r.Ts)} min`);
 }
 function select(z,fromList){ W2.sel=z; const r=W2.res; W2.laySel.clearLayers(); MK.marker([z.lat,z.lon]).addTo(W2.laySel);
   map.setView([z.lat,z.lon],10.5); renderDet(); renderList();
@@ -285,6 +290,7 @@ function init(){ if(!document.getElementById('ws2')) return; fillRet(); fillProv
   $('#w2Go').onclick=run; $('#w2Csv').onclick=csv;
   $('#w2Prov').onchange=$('#w2Min').onchange=()=>{ renderSum(); renderList(); drawMap(); };
   $('#w2Area').onchange=$('#w2Cells').onchange=$('#w2Max').onchange=()=>drawMap();
+  const an=document.getElementById('w2Ann'); if(an) an.onchange=()=>{ if(W2.res) run(); };
   document.querySelectorAll('#w2Nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
   window.RYXX_WS2={analyse,storesOf,run,select:z=>select(z,true),get res(){return W2.res;}};
 }
